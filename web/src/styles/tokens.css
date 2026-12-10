@@ -1,0 +1,23 @@
+:root {
+  --bg: #0a0b0d;
+  --surface: #14161a;
+  --surface-2: #1c1f25;
+  --border: #262a31;
+
+  --primary: #c6ff00;
+  --primary-ink: #0a0b0d;
+  --accent: #ff6b2c;
+  --danger: #ff4d4f;
+
+  --text: #f5f7fa;
+  --text-muted: #8a9099;
+  --text-dim: #5c636e;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
