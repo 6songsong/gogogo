@@ -4,6 +4,8 @@ import { AppError } from '../lib/errors.js';
 
 /** 每次使用平台 AI 生成计划消耗的额度。 */
 export const AI_PLAN_COST = 5000;
+/** 每次使用平台 AI 回答教练提问消耗的额度。 */
+export const AI_COACH_COST = 500;
 /** 新用户首次开通钱包的赠送额度。 */
 export const SIGNUP_GIFT = 10000;
 

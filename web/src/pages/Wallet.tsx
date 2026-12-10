@@ -114,7 +114,7 @@ export default function WalletPage() {
 
       <h1 className="mt-5 text-2xl font-black">平台智能额度</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        平台额度用于智能生成计划；如果你在「智能设置」里填写了自己的密钥，则不会消耗这里的额度。
+        平台额度可用于智能生成计划和新手教练提问；如果你在「智能设置」里填写了自己的密钥，则不会消耗这里的额度。
       </p>
 
       {loading ? (
@@ -134,7 +134,8 @@ export default function WalletPage() {
               {formatTokens(data?.wallet.tokens ?? 0)}
             </p>
             <p className="relative mt-1 text-[11px] text-dim">
-              每次智能生成消耗 {formatTokens(data?.aiCost ?? 0)} 额度
+              智能生成每次 {formatTokens(data?.aiCost ?? 0)} 额度 · 教练提问每次{' '}
+              {formatTokens(data?.coachCost ?? 0)} 额度
             </p>
           </section>
 

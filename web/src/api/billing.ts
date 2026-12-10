@@ -23,6 +23,7 @@ export type WalletInfo = {
 export type WalletData = {
   wallet: WalletInfo;
   aiCost: number;
+  coachCost: number;
   packages: RechargePackage[];
   transactions: TokenTransaction[];
 };

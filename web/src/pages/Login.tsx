@@ -72,7 +72,14 @@ export default function Login() {
           </div>
         </div>
 
-        <h1 className="mt-7 text-3xl font-black tracking-tight anim-rise" style={{ animationDelay: '40ms' }}>
+        <p
+          className="mt-4 text-[13px] font-semibold tracking-wide text-primary anim-rise"
+          style={{ animationDelay: '30ms' }}
+        >
+          为热爱，定制强大。
+        </p>
+
+        <h1 className="mt-5 text-3xl font-black tracking-tight anim-rise" style={{ animationDelay: '40ms' }}>
           {mode === 'login' ? '欢迎回来' : '创建账号'}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted anim-rise" style={{ animationDelay: '60ms' }}>

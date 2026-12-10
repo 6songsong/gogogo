@@ -6,6 +6,7 @@ import Admin from './pages/Admin';
 import AiSettingsPage from './pages/AiSettings';
 import Chat from './pages/Chat';
 import ChatRoom from './pages/ChatRoom';
+import Coach from './pages/Coach';
 import Diet from './pages/Diet';
 import Equipment from './pages/Equipment';
 import EquipmentDetail from './pages/EquipmentDetail';
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="plans/:id/day/:day" element={<PlanDayPage />} />
           <Route path="chat" element={<Chat />} />
           <Route path="chat/:roomId" element={<ChatRoom />} />
+          <Route path="coach" element={<Coach />} />
           <Route path="me" element={<Me />} />
           <Route path="me/ai" element={<AiSettingsPage />} />
           <Route path="me/wallet" element={<WalletPage />} />

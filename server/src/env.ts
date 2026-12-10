@@ -20,7 +20,7 @@ const schema = z.object({
   DB_PATH: z.string().default('./server/data/app.db'),
   AI_BASE_URL: z.string().optional(),
   AI_API_KEY: z.string().optional(),
-  AI_MODEL: z.string().default('deepseek-chat'),
+  AI_MODEL: z.string().default('deepseek-v4.1-flash'),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(45000),
   RUGBY_INVITE_CODE: z.string().default('RUGBY2026'),
   ADMIN_NICKNAME: z.string().default('admin'),

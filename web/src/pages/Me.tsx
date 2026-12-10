@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, KeyRound, LogOut, Loader2, ShieldCheck, Wallet } from 'lucide-react';
+import { ChevronRight, Bot, KeyRound, LogOut, Loader2, ShieldCheck, Wallet } from 'lucide-react';
 import { fetchProfile, type Profile } from '../api/auth';
 import BodyPanel from '../components/BodyPanel';
 import ProfileForm from '../components/ProfileForm';
@@ -106,7 +106,20 @@ export default function Me() {
       <BodyPanel heightCm={profile?.heightCm ?? null} />
 
       <section className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface">
-        <Link to="/me/wallet" className="flex items-center justify-between px-4 py-3.5 active:bg-surface2">
+        <Link to="/coach" className="flex items-center justify-between px-4 py-3.5 active:bg-surface2">
+          <div className="flex items-center gap-3">
+            <Bot className="h-4 w-4 text-primary" />
+            <div>
+              <p className="text-sm">新手教练</p>
+              <p className="mt-0.5 text-[11px] text-dim">动作、补剂、训练安排，随时提问</p>
+            </div>
+          </div>
+          <ChevronRight className="h-4 w-4 text-dim" />
+        </Link>
+        <Link
+          to="/me/wallet"
+          className="flex items-center justify-between border-t border-line px-4 py-3.5 active:bg-surface2"
+        >
           <div className="flex items-center gap-3">
             <Wallet className="h-4 w-4 text-primary" />
             <div>

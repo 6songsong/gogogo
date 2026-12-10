@@ -4,6 +4,7 @@ import { AppError } from '../lib/errors.js';
 import { parseBody } from '../lib/validate.js';
 import { authRequired } from '../middleware/auth.js';
 import {
+  AI_COACH_COST,
   AI_PLAN_COST,
   getWallet,
   listTransactions,
@@ -43,6 +44,7 @@ router.get('/wallet', (req, res) => {
     data: {
       wallet,
       aiCost: AI_PLAN_COST,
+      coachCost: AI_COACH_COST,
       packages: rechargePackages,
       transactions: listTransactions(userId, 20),
     },

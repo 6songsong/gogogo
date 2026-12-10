@@ -1,6 +1,6 @@
-# FITLAB · 健身计划与饮食助手
+# 健身助手 · 健身计划与饮食助手
 
-一个面向手机端的健身 Web App：训练计划、饮食计算、身体数据、器械与装备内容，以及带邀请码的实时群聊。
+一个面向手机端的健身 Web App：训练计划、饮食计算、新手教练问答、身体数据、器械与装备内容，以及带邀请码的实时群聊。
 
 ## 功能
 
@@ -9,6 +9,7 @@
 - **饮食方案**：基于 Mifflin-St Jeor 公式计算 BMR、TDEE 与宏量营养素；减脂 / 增肌 / 维持三套目标与内置模板、食材替换、外食建议。
 - **身体数据**：体重、体脂率、腰围记录；BMI 与体重/体脂双轴趋势曲线；历史记录查看与删除。
 - **内容库**：器械分步教学、装备选购指南、橄榄球入门。
+- **新手教练**：面向零基础用户的 AI 问答，动作要领、蛋白粉选择、训练频率、酸痛恢复都能问；使用用户自己在「智能设置」中填写的接口密钥，不扣平台额度。
 - **实时群聊**：公共健身群可直接进入；橄榄球会员群凭邀请码加入；实时消息、在线人数、正在输入提示、历史消息分页。
 
 ## 技术栈
@@ -84,9 +85,9 @@ npm run dev
 | `SECRET_KEY` | 加密用户自填接口密钥，至少 16 字符；留空回退 `JWT_SECRET` | 空 |
 | `COOKIE_SECURE` | 仅 HTTPS 下发送 Cookie，HTTPS 部署时设为 `true` | `false` |
 | `DB_PATH` | SQLite 文件路径 | `./server/data/app.db` |
-| `AI_BASE_URL` | OpenAI 兼容接口地址 | `https://api.deepseek.com/v1` |
-| `AI_API_KEY` | AI 接口密钥，留空则只使用内置匹配 | 空 |
-| `AI_MODEL` | 模型名 | `deepseek-chat` |
+| `AI_BASE_URL` | OpenAI 兼容接口地址 | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `AI_API_KEY` | 平台统一接口密钥；填写后无自填密钥的用户可消耗平台额度使用 | 空 |
+| `AI_MODEL` | 模型名 | `deepseek-v4.1-flash` |
 | `AI_TIMEOUT_MS` | AI 请求超时（毫秒） | `45000` |
 | `RUGBY_INVITE_CODE` | 橄榄球会员群邀请码 | `RUGBY2026` |
 | `ADMIN_NICKNAME` | 管理员账号昵称 | `admin` |
@@ -150,8 +151,8 @@ SQLite 文件必须放在持久化卷上，否则每次重新部署数据都会�
 | `DB_PATH` | `/data/app.db` |
 | `COOKIE_SECURE` | `true` |
 | `ADMIN_PASSWORD` | 改成自己的强密码（首次启动创建管理员） |
-| `AI_API_KEY` | 可选，平台默认的 DeepSeek 密钥 |
-| `AI_BASE_URL` / `AI_MODEL` | 可选，默认 `https://api.deepseek.com/v1`、`deepseek-chat` |
+| `AI_API_KEY` | 可选，平台统一密钥（阿里云百炼兼容接口） |
+| `AI_BASE_URL` / `AI_MODEL` | 建议 `https://dashscope.aliyuncs.com/compatible-mode/v1`、`deepseek-v4.1-flash` |
 | `RUGBY_INVITE_CODE` | 可选，会员群邀请码 |
 
 `PORT` 由 Railway 自动注入，不需要手动设置。
@@ -190,6 +191,15 @@ npm run db:reset
 - 长周期计划只要求 AI 输出代表周，服务端负责展开为完整周数并补齐 7 天。
 - 未配置密钥、超时或触发限流时，会自动回退到内置匹配计划并在界面提示。
 - 每个用户的 AI 生成次数有限制，超限后同样回退标准计划。
+
+## 新手教练
+
+- 入口：首页「新手教练」卡片、我的页快捷入口，或直接访问 `/coach`。
+- 优先使用用户自己的接口密钥：在「我的 → 智能设置」填写后，不扣平台额度。
+- 未填写自己的密钥时，若服务端配置了平台 `AI_API_KEY`，且用户平台额度足够，则使用平台密钥回答，每次扣除 500 额度；额度不足会提示充值或填写自己的密钥。
+- 平台密钥填写位置：本地 `.env` 的 `AI_API_KEY=`（Railway 部署时填在服务 Variables 中），保存后需重启服务。
+- 提问会带上最近 6 条对话作为上下文，回答按「结论 → 步骤 → 常见错误」组织，涉及疼痛或伤病会提示就医。
+- 单用户 24 小时最多 60 次提问，全局并发 3。
 
 ## 会员群
 

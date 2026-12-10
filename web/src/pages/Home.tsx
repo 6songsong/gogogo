@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Backpack,
+  Bot,
   CalendarCheck2,
   ChevronRight,
   Dumbbell,
@@ -252,15 +253,15 @@ export default function Home() {
             />
             <div className="relative">
               <p className="text-[11px] font-semibold tracking-wide text-primary">
-                训练 · 饮食 · 装备
+                健身 · 橄榄球 · 专属计划
               </p>
               <h1 className="mt-3 text-[34px] font-black leading-[1.15] tracking-tight">
-                训练，
+                为热爱，
                 <br />
-                从<span className="text-primary">今天</span>开始。
+                定制<span className="text-primary">强大</span>。
               </h1>
               <p className="mt-3 max-w-[17rem] text-[13px] leading-6 text-muted">
-                选一套适合你的计划，吃得明白，练得安全。还有橄榄球会员小群等你加入。
+                健身也好，橄榄球也好，都从一份只属于你的计划开始。
               </p>
               <div className="mt-5 flex gap-2.5">
                 <Link
@@ -305,6 +306,20 @@ export default function Home() {
               <span className="text-[11px] text-dim">全部模块已开放</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
+              <Link
+                to="/coach"
+                className="col-span-2 flex items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-primary/10 p-4 transition-colors active:bg-primary/15"
+              >
+                <div>
+                  <p className="text-sm font-semibold text-primary">新手教练</p>
+                  <p className="mt-1 text-[11px] leading-5 text-muted">
+                    高位下拉怎么做、蛋白粉怎么选，直接问
+                  </p>
+                </div>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+                  <Bot className="h-5 w-5" strokeWidth={1.8} />
+                </span>
+              </Link>
               {modules.map((item) => (
                 <Link
                   key={item.title}
