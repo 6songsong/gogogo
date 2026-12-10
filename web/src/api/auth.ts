@@ -52,6 +52,16 @@ export function logoutRequest(): Promise<{ success: boolean }> {
   return request<{ success: boolean }>('/auth/logout', { method: 'POST' });
 }
 
+export function changePasswordRequest(
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>('/auth/password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
 export function fetchProfile(): Promise<{ profile: Profile | null }> {
   return request<{ profile: Profile | null }>('/profile');
 }

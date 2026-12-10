@@ -15,6 +15,11 @@ const credentialsSchema = z.object({
   password: z.string().min(6, '密码至少 6 位').max(64, '密码最多 64 位'),
 });
 
+const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1, '请输入当前密码').max(64, '密码最多 64 位'),
+  newPassword: z.string().min(6, '新密码至少 6 位').max(64, '新密码最多 64 位'),
+});
+
 const USER_COLUMNS = 'id, nickname, avatar, role, member_level, created_at';
 
 type UserRowWithPassword = PublicUserRow & { password_hash: string };
@@ -75,6 +80,38 @@ router.post('/login', (req, res) => {
 
   setAuthCookie(res, signToken(row.id));
   res.json({ ok: true, data: { user: toPublicUser(row) }, error: null });
+});
+
+router.post('/password', authRequired, (req, res) => {
+  const userId = req.user?.id;
+
+  if (!userId) {
+    throw new AppError(401, 'AUTH_REQUIRED', '请先登录');
+  }
+
+  const { currentPassword, newPassword } = parseBody(passwordChangeSchema, req.body);
+
+  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(userId) as
+    | { password_hash: string }
+    | undefined;
+
+  if (!row) {
+    clearAuthCookie(res);
+    throw new AppError(401, 'AUTH_REQUIRED', '登录已失效，请重新登录');
+  }
+
+  if (!bcrypt.compareSync(currentPassword, row.password_hash)) {
+    throw new AppError(400, 'INVALID_PASSWORD', '当前密码不正确');
+  }
+
+  if (currentPassword === newPassword) {
+    throw new AppError(400, 'VALIDATION_ERROR', '新密码不能与当前密码相同');
+  }
+
+  const passwordHash = bcrypt.hashSync(newPassword, 10);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, userId);
+
+  res.json({ ok: true, data: { success: true }, error: null });
 });
 
 router.post('/logout', (_req, res) => {

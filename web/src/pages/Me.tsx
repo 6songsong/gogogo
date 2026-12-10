@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Bot, KeyRound, LogOut, Loader2, ShieldCheck, Wallet } from 'lucide-react';
+import { ChevronRight, Bot, KeyRound, Lock, LogOut, Loader2, ShieldCheck, Wallet } from 'lucide-react';
 import { fetchProfile, type Profile } from '../api/auth';
 import BodyPanel from '../components/BodyPanel';
 import ProfileForm from '../components/ProfileForm';
@@ -138,6 +138,19 @@ export default function Me() {
             <div>
               <p className="text-sm">智能设置</p>
               <p className="mt-0.5 text-[11px] text-dim">填写自己的接口密钥，智能生成不扣额度</p>
+            </div>
+          </div>
+          <ChevronRight className="h-4 w-4 text-dim" />
+        </Link>
+        <Link
+          to="/me/password"
+          className="flex items-center justify-between border-t border-line px-4 py-3.5 active:bg-surface2"
+        >
+          <div className="flex items-center gap-3">
+            <Lock className="h-4 w-4 text-primary" />
+            <div>
+              <p className="text-sm">修改密码</p>
+              <p className="mt-0.5 text-[11px] text-dim">定期更换密码，保护账号安全</p>
             </div>
           </div>
           <ChevronRight className="h-4 w-4 text-dim" />

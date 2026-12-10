@@ -4,6 +4,7 @@ import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import Admin from './pages/Admin';
 import AiSettingsPage from './pages/AiSettings';
+import ChangePassword from './pages/ChangePassword';
 import Chat from './pages/Chat';
 import ChatRoom from './pages/ChatRoom';
 import Coach from './pages/Coach';
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="chat/:roomId" element={<ChatRoom />} />
           <Route path="coach" element={<Coach />} />
           <Route path="me" element={<Me />} />
+          <Route path="me/password" element={<ChangePassword />} />
           <Route path="me/ai" element={<AiSettingsPage />} />
           <Route path="me/wallet" element={<WalletPage />} />
           <Route path="admin" element={<Admin />} />
