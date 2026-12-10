@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock3,
+  Dumbbell,
   Flame,
   Loader2,
   Play,
@@ -232,7 +233,7 @@ export default function PlanDayPage() {
       </header>
 
       <section className="mt-5 rounded-2xl border border-line bg-surface p-5">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-dim">
+        <p className="text-[11px] font-medium text-muted">
           第 {weekIndex} 周 · {weekdayLabels[day.dayIndex - 1] ?? `第 ${day.dayIndex} 天`}
         </p>
         <h1 className="mt-2 text-2xl font-black">{day.label}</h1>
@@ -290,7 +291,7 @@ export default function PlanDayPage() {
                   </div>
                   <p className="mt-1.5 text-[11px] text-dim">
                     {exercise.sets} 组 × {exercise.reps}
-                    {exercise.restSec > 0 ? ` · 组间休息 ${exercise.restSec}s` : ''}
+                    {exercise.restSec > 0 ? ` · 组间休息 ${exercise.restSec} 秒` : ''}
                   </p>
                   {exercise.targetMuscles.length > 0 ? (
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -303,6 +304,12 @@ export default function PlanDayPage() {
                         </span>
                       ))}
                     </div>
+                  ) : null}
+                  {exercise.equipment && exercise.equipment.length > 0 ? (
+                    <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">
+                      <Dumbbell className="h-3 w-3" />
+                      {exercise.equipment.join('、')}
+                    </p>
                   ) : null}
                   {exercise.note ? (
                     <p className="mt-2 text-[10px] leading-4 text-dim">{exercise.note}</p>
@@ -367,7 +374,7 @@ export default function PlanDayPage() {
 
       {rest ? (
         <div className="fixed inset-x-0 bottom-[calc(var(--safe-bottom)+64px)] z-30 px-5">
-          <div className="mx-auto flex w-full max-w-app items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-[#10130a] px-4 py-3 shadow-card">
+          <div className="mx-auto flex w-full max-w-app items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-surface px-4 py-3 shadow-soft">
             <div className="flex items-center gap-3">
               <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/15">
                 <Timer className="h-5 w-5 text-primary" />

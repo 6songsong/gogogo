@@ -11,6 +11,18 @@ export const levelLabels: Record<string, string> = {
   intermediate: '进阶',
 };
 
+export const muscleGroupLabels: Record<string, string> = {
+  chest: '胸',
+  back: '背',
+  shoulders: '肩',
+  arms: '手臂',
+  legs: '腿',
+  core: '核心',
+  cardio: '有氧',
+};
+
+export const muscleGroupOptions = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'] as const;
+
 export const equipmentLabels: Record<string, string> = {
   none: '徒手',
   dumbbell: '家用哑铃',
@@ -72,7 +84,7 @@ export const planTypeMeta: Record<string, { weeks: string; desc: string; tag: st
 
 export const planSourceLabels: Record<string, string> = {
   builtin: '标准匹配',
-  ai: 'AI 定制',
+  ai: '智能定制',
 };
 
 export const dayTypeLabels: Record<string, string> = {
@@ -82,4 +94,19 @@ export const dayTypeLabels: Record<string, string> = {
 };
 
 export const weekdayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+export const memberLevelLabels: Record<string, string> = {
+  free: '普通会员',
+  pro: '进阶会员',
+  vip: '尊享会员',
+};
+
+export const homeSectionLabels: Record<string, string> = {
+  account: '账号问候',
+  stats: '打卡数据',
+  today: '今日训练',
+  hero: '主视觉文案',
+  health: '服务状态',
+  modules: '核心模块',
+};
 

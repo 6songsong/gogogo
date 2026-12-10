@@ -15,7 +15,7 @@ const credentialsSchema = z.object({
   password: z.string().min(6, '密码至少 6 位').max(64, '密码最多 64 位'),
 });
 
-const USER_COLUMNS = 'id, nickname, avatar, role, created_at';
+const USER_COLUMNS = 'id, nickname, avatar, role, member_level, created_at';
 
 type UserRowWithPassword = PublicUserRow & { password_hash: string };
 

@@ -72,9 +72,9 @@ export default function Chat() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-black">群聊</h1>
-        <span className="rounded-full border border-line px-3 py-1 text-[11px] text-muted">
-          M6 · 验收版
+        <h1 className="text-2xl font-black tracking-tight">群聊</h1>
+        <span className="rounded-full border border-line/80 bg-surface/60 px-3 py-1 text-[10px] text-muted">
+          会员群
         </span>
       </header>
 

@@ -112,9 +112,9 @@ export function buildNutritionPlan(userId: number, goalOverride?: DietGoal): Nut
 
   const note =
     goal === 'fat_loss'
-      ? '目标为温和热量缺口（约 400 kcal），优先保证蛋白质与力量训练，减脂不减肌。'
+      ? '目标为温和热量缺口（约 400 千卡），优先保证蛋白质与力量训练，减脂不减肌。'
       : goal === 'muscle_gain'
-        ? '目标为小幅热量盈余（约 250 kcal），配合渐进超负荷，尽量把多余热量吃在训练日。'
+        ? '目标为小幅热量盈余（约 250 千卡），配合渐进超负荷，尽量把多余热量吃在训练日。'
         : '目标为热量维持，适合先稳定体重与训练表现，再决定增肌或减脂。';
 
   return {

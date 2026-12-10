@@ -81,6 +81,7 @@ npm run dev
 | `PORT` | 后端端口 | `3000` |
 | `NODE_ENV` | 运行环境 | `development` |
 | `JWT_SECRET` | 会话签名密钥，至少 16 字符 | 无（必填） |
+| `SECRET_KEY` | 加密用户自填接口密钥，至少 16 字符；留空回退 `JWT_SECRET` | 空 |
 | `COOKIE_SECURE` | 仅 HTTPS 下发送 Cookie，HTTPS 部署时设为 `true` | `false` |
 | `DB_PATH` | SQLite 文件路径 | `./server/data/app.db` |
 | `AI_BASE_URL` | OpenAI 兼容接口地址 | `https://api.deepseek.com/v1` |
@@ -88,6 +89,8 @@ npm run dev
 | `AI_MODEL` | 模型名 | `deepseek-chat` |
 | `AI_TIMEOUT_MS` | AI 请求超时（毫秒） | `45000` |
 | `RUGBY_INVITE_CODE` | 橄榄球会员群邀请码 | `RUGBY2026` |
+| `ADMIN_NICKNAME` | 管理员账号昵称 | `admin` |
+| `ADMIN_PASSWORD` | 管理员初始密码，至少 6 位 | `admin123456` |
 
 ## 生产运行
 
@@ -121,6 +124,53 @@ location /socket.io/ {
 ```
 
 HTTPS 部署时请设置 `COOKIE_SECURE=true`，否则登录 Cookie 不会下发。
+
+## 部署到 Railway
+
+仓库已包含 `Dockerfile`、`.dockerignore` 和 `railway.json`，Railway 会自动用 Docker 构建并托管。Railway 提供的是 CPU 容器，不需要 GPU；AI 推理在 DeepSeek 侧完成。
+
+### 1. 创建服务
+
+1. 把仓库推送到 GitHub。
+2. 在 Railway 新建项目，选择 Deploy from GitHub repo，并选中本仓库。
+3. 构建方式保持 Dockerfile（`railway.json` 已指定），健康检查为 `/api/health`。
+
+### 2. 挂载持久化卷（必须）
+
+SQLite 文件必须放在持久化卷上，否则每次重新部署数据都会丢失。
+
+- 服务 → Settings → Volumes → Add Volume，挂载路径填 `/data`。
+
+### 3. 配置环境变量
+
+| 变量 | 建议值 |
+| --- | --- |
+| `JWT_SECRET` | 至少 16 位随机字符串，必填 |
+| `SECRET_KEY` | 至少 16 位随机字符串，用于加密用户自填密钥 |
+| `DB_PATH` | `/data/app.db` |
+| `COOKIE_SECURE` | `true` |
+| `ADMIN_PASSWORD` | 改成自己的强密码（首次启动创建管理员） |
+| `AI_API_KEY` | 可选，平台默认的 DeepSeek 密钥 |
+| `AI_BASE_URL` / `AI_MODEL` | 可选，默认 `https://api.deepseek.com/v1`、`deepseek-chat` |
+| `RUGBY_INVITE_CODE` | 可选，会员群邀请码 |
+
+`PORT` 由 Railway 自动注入，不需要手动设置。
+
+### 4. 生成域名
+
+Settings → Networking → Generate Domain，用生成的 HTTPS 域名访问即可。之后每次 `git push` 都会自动重新部署。
+
+### 注意事项
+
+- 只部署 1 个实例：SQLite + WAL 不适合多副本共享同一份数据。
+- 首次启动会自动建表、写入聊天室种子数据并创建管理员账号。
+- 备份数据：从 `/data/app.db` 下载（连同 `-wal`、`-shm` 文件）。
+- 本地验证镜像（需 Docker 引擎运行）：
+
+```bash
+docker build -t fitness-app .
+docker run -p 3000:3000 -e JWT_SECRET=change-me-to-a-long-random-string -v fitness-data:/data fitness-app
+```
 
 ## 数据库
 

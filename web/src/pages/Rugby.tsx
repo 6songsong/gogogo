@@ -18,10 +18,10 @@ export default function Rugby() {
 
   return (
     <>
-      <header className="rounded-2xl border border-accent/25 bg-[radial-gradient(120%_120%_at_100%_0%,rgba(255,107,44,0.16),rgba(20,22,26,0.9))] p-5">
+      <header className="rounded-2xl border border-accent/20 bg-[radial-gradient(120%_120%_at_100%_0%,rgba(194,65,12,0.12),rgba(255,255,255,0.96))] p-5">
         <div className="flex items-center gap-2">
           <Trophy className="h-4 w-4 text-accent" />
-          <span className="text-[11px] uppercase tracking-[0.25em] text-accent">Rugby</span>
+          <span className="text-[11px] font-semibold text-accent">橄榄球</span>
         </div>
         <h1 className="mt-2 text-2xl font-black">橄榄球入门</h1>
         <p className="mt-2 text-xs leading-5 text-muted">
@@ -126,7 +126,7 @@ export default function Rugby() {
         </div>
         <Link
           to="/chat"
-          className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-[11px] font-bold text-[#1a1206] active:opacity-85"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-[11px] font-bold text-white active:opacity-85"
         >
           进入会员群聊
         </Link>

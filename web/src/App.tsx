@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import Admin from './pages/Admin';
+import AiSettingsPage from './pages/AiSettings';
 import Chat from './pages/Chat';
 import ChatRoom from './pages/ChatRoom';
 import Diet from './pages/Diet';
@@ -17,6 +19,8 @@ import PlanDetail from './pages/PlanDetail';
 import PlanNew from './pages/PlanNew';
 import Plans from './pages/Plans';
 import Rugby from './pages/Rugby';
+import SharedPlan from './pages/SharedPlan';
+import WalletPage from './pages/Wallet';
 import { useAuthStore } from './store/auth';
 
 export default function App() {
@@ -29,6 +33,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/s/:token" element={<SharedPlan />} />
       <Route element={<AppLayout />}>
         <Route index element={<Home />} />
         <Route path="plans" element={<Plans />} />
@@ -45,6 +50,9 @@ export default function App() {
           <Route path="chat" element={<Chat />} />
           <Route path="chat/:roomId" element={<ChatRoom />} />
           <Route path="me" element={<Me />} />
+          <Route path="me/ai" element={<AiSettingsPage />} />
+          <Route path="me/wallet" element={<WalletPage />} />
+          <Route path="admin" element={<Admin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

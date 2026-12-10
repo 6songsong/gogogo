@@ -50,89 +50,105 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto w-full max-w-app px-5 pb-16 pt-7">
-        <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted">
+    <div className="relative min-h-dvh overflow-hidden bg-bg text-ink">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-40 left-1/2 h-80 w-[520px] -translate-x-1/2 rounded-full bg-primary/10 blur-[110px]" />
+        <div className="absolute -right-24 bottom-0 h-64 w-64 rounded-full bg-accent/10 blur-[100px]" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-app px-5 pb-16 pt-[calc(var(--safe-top)+1.75rem)]">
+        <Link to="/" className="inline-flex items-center gap-1 text-xs text-muted transition-colors active:text-ink">
           <ArrowLeft className="h-4 w-4" />
           返回首页
         </Link>
 
-        <div className="mt-10 flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-base font-black text-primaryInk">
-            F
+        <div className="mt-9 flex items-center gap-2.5 anim-rise">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-base font-black text-primaryInk shadow-glow">
+            健
           </span>
-          <span className="text-base font-bold tracking-[0.2em]">FITLAB</span>
+          <div className="leading-tight">
+            <span className="block text-sm font-bold tracking-wide">健身助手</span>
+            <span className="block text-[10px] text-dim">练什么 · 怎么吃 · 用什么</span>
+          </div>
         </div>
 
-        <h1 className="mt-6 text-3xl font-black">{mode === 'login' ? '欢迎回来' : '创建账号'}</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">
+        <h1 className="mt-7 text-3xl font-black tracking-tight anim-rise" style={{ animationDelay: '40ms' }}>
+          {mode === 'login' ? '欢迎回来' : '创建账号'}
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted anim-rise" style={{ animationDelay: '60ms' }}>
           {mode === 'login'
             ? '登录后可以保存计划、打卡和进入会员群。'
             : '只需要一个昵称和密码，随时可以开始训练。'}
         </p>
 
-        <div className="mt-7 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
-          <button
-            type="button"
-            onClick={() => switchMode('login')}
-            className={`rounded-lg py-2 text-sm transition-colors ${
-              mode === 'login' ? 'bg-surface2 font-semibold text-ink' : 'text-dim'
-            }`}
-          >
-            登录
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('register')}
-            className={`rounded-lg py-2 text-sm transition-colors ${
-              mode === 'register' ? 'bg-surface2 font-semibold text-ink' : 'text-dim'
-            }`}
-          >
-            注册
-          </button>
+        <div className="mt-6 rounded-3xl border border-line/80 bg-surface/80 p-5 shadow-soft backdrop-blur anim-rise" style={{ animationDelay: '90ms' }}>
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-bg/60 p-1">
+            <button
+              type="button"
+              onClick={() => switchMode('login')}
+              className={`min-h-10 rounded-lg text-sm transition-colors ${
+                mode === 'login'
+                  ? 'bg-surface2 font-semibold text-ink'
+                  : 'text-dim active:text-muted'
+              }`}
+            >
+              登录
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode('register')}
+              className={`min-h-10 rounded-lg text-sm transition-colors ${
+                mode === 'register'
+                  ? 'bg-surface2 font-semibold text-ink'
+                  : 'text-dim active:text-muted'
+              }`}
+            >
+              注册
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <label className="block">
+              <span className="text-xs text-muted">昵称</span>
+              <input
+                value={nickname}
+                onChange={(event) => setNickname(event.target.value)}
+                autoComplete="username"
+                placeholder="2-20 个字符"
+                maxLength={20}
+                className="mt-2 min-h-11 w-full rounded-xl border border-line bg-surface2 px-4 text-sm outline-none transition-colors placeholder:text-dim focus:border-primary/60 focus:ring-2 focus:ring-primary/15"
+              />
+            </label>
+
+            <label className="block">
+              <span className="text-xs text-muted">密码</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                placeholder="至少 6 位"
+                maxLength={64}
+                className="mt-2 min-h-11 w-full rounded-xl border border-line bg-surface2 px-4 text-sm outline-none transition-colors placeholder:text-dim focus:border-primary/60 focus:ring-2 focus:ring-primary/15"
+              />
+            </label>
+
+            {error ? (
+              <p className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-xs leading-5 text-danger">
+                {error}
+              </p>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primaryInk shadow-glow transition-transform active:scale-[0.99] disabled:opacity-60"
+            >
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {mode === 'login' ? '登录' : '注册并登录'}
+            </button>
+          </form>
         </div>
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <label className="block">
-            <span className="text-xs text-muted">昵称</span>
-            <input
-              value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-              autoComplete="username"
-              placeholder="2-20 个字符"
-              maxLength={20}
-              className="mt-2 w-full rounded-xl border border-line bg-surface2 px-4 py-3 text-sm outline-none placeholder:text-dim focus:border-primary/60"
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-xs text-muted">密码</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              placeholder="至少 6 位"
-              maxLength={64}
-              className="mt-2 w-full rounded-xl border border-line bg-surface2 px-4 py-3 text-sm outline-none placeholder:text-dim focus:border-primary/60"
-            />
-          </label>
-
-          {error ? (
-            <p className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-xs leading-5 text-danger">
-              {error}
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primaryInk transition-opacity active:opacity-80 disabled:opacity-60"
-          >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {mode === 'login' ? '登录' : '注册并登录'}
-          </button>
-        </form>
 
         <p className="mt-6 text-center text-[11px] leading-5 text-dim">
           账号数据保存在本地服务中，不会上传到第三方。

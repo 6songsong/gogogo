@@ -1,7 +1,9 @@
 import { env } from '../env.js';
 import { AppError } from '../lib/errors.js';
+import type { AiCredential } from './aiKeys.js';
 import {
   planContentSchema,
+  type MuscleGroup,
   type PlanContent,
   type PlanDay,
   type PlanGoal,
@@ -9,6 +11,16 @@ import {
   type PlanType,
   type PlanWeek,
 } from './planSchema.js';
+
+const muscleLabels: Record<MuscleGroup, string> = {
+  chest: '胸',
+  back: '背',
+  shoulders: '肩',
+  arms: '手臂',
+  legs: '腿',
+  core: '核心',
+  cardio: '有氧',
+};
 
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
@@ -48,18 +60,30 @@ function weekCountFor(type: PlanType): number {
 function frequencyFor(type: PlanType, daysPerWeek: number): number {
   if (type === '3day') return 3;
   if (type === '5day') return 5;
-  return daysPerWeek <= 3 ? 3 : 5;
+  if (daysPerWeek <= 3) return 3;
+  if (daysPerWeek === 4) return 4;
+  return 5;
 }
+
+const splitHint: Record<number, string> = {
+  3: '胸 / 背 / 腿 三天分化',
+  4: '胸 / 背 / 肩 / 腿 四天分化',
+  5: '胸 / 背 / 肩 / 手臂 / 腿 五天分化',
+};
 
 function buildUserPrompt(input: AiPlanInput): string {
   const frequency = frequencyFor(input.type, input.daysPerWeek);
   const cycleWeeks = weekCountFor(input.type);
   const weeksToOutput = input.type === '3month' ? 4 : cycleWeeks;
+  const focusLabels = (input.focusMuscles ?? []).map((muscle) => muscleLabels[muscle]);
+  const focusLine = focusLabels.length
+    ? `- 重点肌群（用户自选）：${focusLabels.join('、')}；训练日必须围绕这些肌群安排，其余肌群只做少量辅助`
+    : `- 训练分化：${splitHint[frequency] ?? `${frequency} 天分化`}`;
 
   const profileLines = [
     input.gender ? `性别：${input.gender}` : null,
     input.age ? `年龄：${input.age}` : null,
-    input.heightCm ? `身高：${input.heightCm}cm` : null,
+    input.heightCm ? `身高：${input.heightCm} 厘米` : null,
   ]
     .filter((line): line is string => Boolean(line))
     .join('；');
@@ -105,13 +129,14 @@ function buildUserPrompt(input: AiPlanInput): string {
 - 训练水平：${input.level === 'beginner' ? '新手（0-1 年）' : '进阶（1-3 年）'}
 - 每周训练频率：${frequency} 练
 - 单次训练时长：约 ${input.sessionMinutes} 分钟
-- 器械条件：${input.equipment === 'none' ? '徒手 / 弹力带' : input.equipment === 'dumbbell' ? '家用哑铃' : '健身房（器械齐全）'}
+- 器械条件：${input.equipment === 'none' ? '徒手 / 弹力带（不要用器械动作）' : input.equipment === 'dumbbell' ? '家用哑铃（优先哑铃动作）' : '健身房（器械齐全，必须使用杠铃 / 固定器械 / 绳索）'}
+${focusLine}
 - 伤病限制：${input.injuries?.trim() || '无'}${profileLines ? `\n- 身体数据：${profileLines}` : ''}
 
 硬性要求：
 1. 每周必须包含 7 天，dayIndex 从 1 到 7 连续排列；非训练日 type 用 "rest"（休息）或 "active_recovery"（主动恢复），exercises 为空数组。
 2. 每周训练日数量必须等于 ${frequency}；每个训练日安排 4-6 个动作，整体控制在 ${input.sessionMinutes} 分钟左右。
-3. 动作要匹配器械条件，不要使用用户没有的器械；新手避免高阶动作。
+3. 器械条件为健身房时，训练动作必须以杠铃、固定器械、绳索为主，不要用自重动作凑数；家用哑铃时优先哑铃动作；徒手时只用自重。每个动作的 equipment 字段必须写明所用器械（如「杠铃 + 卧推凳」「高位下拉机」「哑铃」「徒手」）。新手避免高阶动作。
 4. 每个动作必须有 name、targetMuscles、sets、reps、restSec；reps 用字符串（如 "8-12"、"30-45 秒"、"15-20 分钟"）。
 5. weeks 数组请输出 ${weeksToOutput} 个周：${input.type === '3month' ? '分别代表基础期、强化期、冲刺期、减量期的代表周，服务端会自动展开为 12 周' : input.type === '1month' ? '依次代表适应、积累、强化、减量 4 周' : '只需输出 1 周'}。
 6. progression 与 cautions 各 2-4 条，cautions 必须包含安全提示。
@@ -151,23 +176,35 @@ type ChatCompletionResponse = {
   choices?: Array<{ message?: { content?: string | null } }>;
 };
 
-async function callModel(messages: ChatMessage[], jsonMode: boolean): Promise<string> {
-  if (!env.AI_BASE_URL || !env.AI_API_KEY) {
-    throw new AppError(503, 'AI_UNAVAILABLE', 'AI 服务未配置，已为你匹配标准计划');
+async function callModel(
+  messages: ChatMessage[],
+  jsonMode: boolean,
+  credential: AiCredential | null,
+): Promise<string> {
+  const baseUrl = credential?.baseUrl ?? env.AI_BASE_URL;
+  const apiKey = credential?.apiKey ?? env.AI_API_KEY;
+  const model = credential?.model ?? env.AI_MODEL;
+
+  if (!baseUrl || !apiKey) {
+    throw new AppError(
+      400,
+      'AI_KEY_REQUIRED',
+      '智能生成需要先填写自己的接口密钥，或充值后使用平台额度',
+    );
   }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), env.AI_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${env.AI_BASE_URL.replace(/\/+$/, '')}/chat/completions`, {
+    const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.AI_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: env.AI_MODEL,
+        model,
         temperature: 0.4,
         messages,
         ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
@@ -180,17 +217,21 @@ async function callModel(messages: ChatMessage[], jsonMode: boolean): Promise<st
       console.error(`[ai] 模型返回 ${response.status}：${detail.slice(0, 300)}`);
 
       if (response.status === 400 && jsonMode) {
-        return callModel(messages, false);
+        return callModel(messages, false, credential);
       }
 
-      throw new AppError(503, 'AI_UNAVAILABLE', 'AI 服务暂时不可用，已为你匹配标准计划');
+      if (response.status === 401 || response.status === 403) {
+        throw new AppError(400, 'AI_KEY_INVALID', '接口密钥无效或权限不足，请检查后重试');
+      }
+
+      throw new AppError(503, 'AI_UNAVAILABLE', '智能服务暂时不可用，已为你匹配标准计划');
     }
 
     const body = (await response.json()) as ChatCompletionResponse;
     const content = body.choices?.[0]?.message?.content;
 
     if (!content) {
-      throw new AppError(503, 'AI_UNAVAILABLE', 'AI 没有返回内容，已为你匹配标准计划');
+      throw new AppError(503, 'AI_UNAVAILABLE', '智能服务没有返回内容，已为你匹配标准计划');
     }
 
     return content;
@@ -200,11 +241,11 @@ async function callModel(messages: ChatMessage[], jsonMode: boolean): Promise<st
     }
 
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new AppError(503, 'AI_UNAVAILABLE', 'AI 生成超时，已为你匹配标准计划');
+      throw new AppError(503, 'AI_UNAVAILABLE', '智能生成超时，已为你匹配标准计划');
     }
 
     console.error('[ai] 调用失败', error);
-    throw new AppError(503, 'AI_UNAVAILABLE', 'AI 服务暂时不可用，已为你匹配标准计划');
+    throw new AppError(503, 'AI_UNAVAILABLE', '智能服务暂时不可用，已为你匹配标准计划');
   } finally {
     clearTimeout(timer);
   }
@@ -237,7 +278,7 @@ function expandWeeks(type: PlanType, weeks: PlanWeek[]): PlanWeek[] {
   const normalized = weeks.slice(0, target).map((week, index) => normalizeWeek(week, index + 1));
 
   if (normalized.length === 0) {
-    throw new AppError(503, 'AI_UNAVAILABLE', 'AI 返回的计划为空，已为你匹配标准计划');
+    throw new AppError(503, 'AI_UNAVAILABLE', '智能服务返回的计划为空，已为你匹配标准计划');
   }
 
   if (normalized.length >= target) {
@@ -275,13 +316,16 @@ function validationFeedback(error: { issues: Array<{ path: Array<string | number
     .join('；');
 }
 
-export async function generatePlanWithAi(input: AiPlanInput): Promise<PlanContent> {
+export async function generatePlanWithAi(
+  input: AiPlanInput,
+  credential: AiCredential | null = null,
+): Promise<PlanContent> {
   const messages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: buildUserPrompt(input) },
   ];
 
-  let raw = await callModel(messages, true);
+  let raw = await callModel(messages, true, credential);
   let parsed = planContentSchema.safeParse(extractJson(raw));
 
   if (parsed.success) {
@@ -294,7 +338,7 @@ export async function generatePlanWithAi(input: AiPlanInput): Promise<PlanConten
     content: `上面的输出未通过结构校验：${validationFeedback(parsed.error)}。请只输出修正后的完整 JSON，不要任何解释或代码块标记。`,
   });
 
-  raw = await callModel(messages, false);
+  raw = await callModel(messages, false, credential);
   parsed = planContentSchema.safeParse(extractJson(raw));
 
   if (parsed.success) {
@@ -302,5 +346,46 @@ export async function generatePlanWithAi(input: AiPlanInput): Promise<PlanConten
   }
 
   console.error('[ai] 两次校验均失败', validationFeedback(parsed.error));
-  throw new AppError(503, 'AI_UNAVAILABLE', 'AI 返回格式不正确，已为你匹配标准计划');
+  throw new AppError(503, 'AI_UNAVAILABLE', '智能服务返回格式不正确，已为你匹配标准计划');
+}
+
+/** 用一次轻量的 /models 请求验证密钥是否可用。 */
+export async function testAiCredential(credential: AiCredential): Promise<{ models: number }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch(`${credential.baseUrl.replace(/\/+$/, '')}/models`, {
+      headers: { Authorization: `Bearer ${credential.apiKey}` },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new AppError(
+        400,
+        'AI_KEY_INVALID',
+        response.status === 401 || response.status === 403
+          ? '密钥校验失败：密钥无效或无权限'
+          : `密钥校验失败：服务返回 ${response.status}`,
+      );
+    }
+
+    const body = (await response.json().catch(() => null)) as {
+      data?: unknown[];
+    } | null;
+
+    return { models: Array.isArray(body?.data) ? body.data.length : 0 };
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new AppError(400, 'AI_KEY_INVALID', '密钥校验超时，请检查接口地址是否可访问');
+    }
+
+    throw new AppError(400, 'AI_KEY_INVALID', '无法连接该接口地址，请检查地址与网络');
+  } finally {
+    clearTimeout(timer);
+  }
 }

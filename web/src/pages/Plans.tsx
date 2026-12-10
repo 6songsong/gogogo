@@ -54,9 +54,9 @@ export default function Plans() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-black">训练计划</h1>
-        <span className="rounded-full border border-line px-3 py-1 text-[11px] text-muted">
-          M6 · 验收版
+        <h1 className="text-2xl font-black tracking-tight">训练计划</h1>
+        <span className="rounded-full border border-line/80 bg-surface/60 px-3 py-1 text-[10px] text-muted">
+          周期可选
         </span>
       </header>
 
@@ -72,22 +72,30 @@ export default function Plans() {
             <Link
               key={type}
               to={`/plans/new?type=${type}`}
-              className={`rounded-2xl border border-line bg-surface p-4 transition-colors active:bg-surface2 ${
-                type === '3month' ? 'col-span-2' : ''
+              className={`group relative overflow-hidden rounded-2xl border p-4 transition-all duration-200 active:scale-[0.99] ${
+                type === '3month'
+                  ? 'col-span-2 border-primary/30 bg-gradient-to-br from-primary/[0.10] via-surface to-surface shadow-soft'
+                  : 'border-line/80 bg-surface active:bg-surface2'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
+              {type === '3month' ? (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary/10 blur-2xl"
+                />
+              ) : null}
+              <div className="relative flex items-start justify-between gap-2">
                 <div>
                   <p className="text-[15px] font-semibold">{planTypeLabels[type]}</p>
-                  <p className="mt-1 text-[11px] text-primary">{meta.weeks}</p>
+                  <p className="mt-1 text-[11px] font-medium text-primary">{meta.weeks}</p>
                 </div>
-                <span className="rounded-full border border-line px-2 py-0.5 text-[10px] text-dim">
+                <span className="rounded-full border border-line/80 bg-bg/40 px-2 py-0.5 text-[10px] text-dim">
                   {meta.tag}
                 </span>
               </div>
-              <div className="mt-4 flex items-end justify-between gap-2">
+              <div className="relative mt-4 flex items-end justify-between gap-2">
                 <p className="text-[11px] leading-5 text-muted">{meta.desc}</p>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-dim" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-dim transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </div>
             </Link>
           );
@@ -158,7 +166,7 @@ export default function Plans() {
               <Link
                 key={plan.id}
                 to={`/plans/${plan.id}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 transition-colors active:bg-surface2"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-surface px-4 py-3.5 transition-colors active:bg-surface2"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">

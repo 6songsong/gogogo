@@ -1,13 +1,17 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { env } from '../env.js';
 import { AppError, asyncHandler } from '../lib/errors.js';
 import { parseBody } from '../lib/validate.js';
 import { authRequired } from '../middleware/auth.js';
 import { aiRateLimit } from '../middleware/rateLimit.js';
 import { generatePlanWithAi } from '../services/ai.js';
+import { getAiCredential } from '../services/aiKeys.js';
+import { AI_PLAN_COST, getWallet, spendTokens } from '../services/billing.js';
 import { buildPlan } from '../services/planEngine.js';
 import {
   equipmentAccessLevels,
+  muscleGroups,
   planContentSchema,
   planGoals,
   planLevels,
@@ -17,7 +21,15 @@ import {
   type PlanInput,
   type PlanType,
 } from '../services/planSchema.js';
-import { createPlan, deletePlan, getLatestPlan, getPlan, listPlans } from '../services/plans.js';
+import {
+  createPlan,
+  deletePlan,
+  ensureShareToken,
+  getLatestPlan,
+  getPlan,
+  listPlans,
+  revokeShareToken,
+} from '../services/plans.js';
 import { getProfile } from '../services/profile.js';
 
 const router = Router();
@@ -46,6 +58,7 @@ const planInputSchema = z.object({
   sessionMinutes: z.number().int().min(15).max(180).default(60),
   equipment: z.enum(equipmentAccessLevels, { message: '器械条件不正确' }).default('none'),
   injuries: z.string().trim().max(200, '伤病描述最多 200 字').nullish(),
+  focusMuscles: z.array(z.enum(muscleGroups, { message: '肌群不正确' })).max(6, '最多选择 6 个肌群').optional(),
 });
 
 const savePlanSchema = z.object({
@@ -66,6 +79,7 @@ function toPlanInput(body: z.infer<typeof planInputSchema>): PlanInput {
     sessionMinutes: body.sessionMinutes,
     equipment: body.equipment,
     injuries: body.injuries ?? undefined,
+    focusMuscles: body.focusMuscles && body.focusMuscles.length > 0 ? body.focusMuscles : undefined,
   };
 }
 
@@ -141,12 +155,44 @@ router.post(
     const input = toPlanInput(parseBody(planInputSchema, req.body));
     const profile = getProfile(userId);
 
-    const content = await generatePlanWithAi({
-      ...input,
-      gender: profile?.gender,
-      age: profile?.age,
-      heightCm: profile?.heightCm,
-    });
+    const ownCredential = getAiCredential(userId);
+    let usingPlatform = false;
+
+    if (!ownCredential) {
+      if (!env.AI_API_KEY) {
+        throw new AppError(
+          400,
+          'AI_KEY_REQUIRED',
+          '平台智能服务未配置，请先在「智能设置」中填写自己的接口密钥',
+        );
+      }
+
+      const wallet = getWallet(userId);
+
+      if (wallet.tokens < AI_PLAN_COST) {
+        throw new AppError(
+          402,
+          'AI_QUOTA_EXCEEDED',
+          `平台智能额度不足（每次消耗 ${AI_PLAN_COST} 额度），请充值或在「智能设置」中填写自己的接口密钥`,
+        );
+      }
+
+      usingPlatform = true;
+    }
+
+    const content = await generatePlanWithAi(
+      {
+        ...input,
+        gender: profile?.gender,
+        age: profile?.age,
+        heightCm: profile?.heightCm,
+      },
+      ownCredential,
+    );
+
+    if (usingPlatform) {
+      spendTokens(userId, AI_PLAN_COST, '智能生成计划');
+    }
 
     const plan: BuiltPlan = {
       type: input.type,
@@ -157,7 +203,11 @@ router.post(
       content,
     };
 
-    res.json({ ok: true, data: { plan }, error: null });
+    res.json({
+      ok: true,
+      data: { plan, billing: { usedPlatform: usingPlatform, cost: usingPlatform ? AI_PLAN_COST : 0 } },
+      error: null,
+    });
   }),
 );
 
@@ -191,6 +241,29 @@ router.delete('/:id', (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isInteger(id) || id <= 0 || !deletePlan(userId, id)) {
+    throw new AppError(404, 'NOT_FOUND', '计划不存在或已删除');
+  }
+
+  res.json({ ok: true, data: { success: true }, error: null });
+});
+
+router.post('/:id/share', (req, res) => {
+  const userId = requireUserId(req);
+  const id = Number(req.params.id);
+  const shareToken = Number.isInteger(id) && id > 0 ? ensureShareToken(userId, id) : null;
+
+  if (!shareToken) {
+    throw new AppError(404, 'NOT_FOUND', '计划不存在或已删除');
+  }
+
+  res.json({ ok: true, data: { shareToken }, error: null });
+});
+
+router.delete('/:id/share', (req, res) => {
+  const userId = requireUserId(req);
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0 || !revokeShareToken(userId, id)) {
     throw new AppError(404, 'NOT_FOUND', '计划不存在或已删除');
   }
 

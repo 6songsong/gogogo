@@ -5,6 +5,7 @@ export type PublicUser = {
   nickname: string;
   avatar: string | null;
   role: string;
+  memberLevel: string;
   createdAt: string;
 };
 

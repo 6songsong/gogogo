@@ -10,12 +10,17 @@ import { env, rootDir } from './env.js';
 import { errorHandler } from './middleware/error.js';
 import { optionalAuth } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
+import adminRoutes from './routes/admin.js';
+import aiRoutes from './routes/ai.js';
+import billingRoutes from './routes/billing.js';
 import bodyRoutes from './routes/body.js';
 import chatRoutes from './routes/chat.js';
 import checkinRoutes from './routes/checkins.js';
 import nutritionRoutes from './routes/nutrition.js';
 import planRoutes from './routes/plans.js';
 import profileRoutes from './routes/profile.js';
+import shareRoutes from './routes/share.js';
+import siteRoutes from './routes/site.js';
 import statsRoutes from './routes/stats.js';
 import { initChat } from './sockets/chat.js';
 
@@ -49,6 +54,11 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/body-records', bodyRoutes);
 app.use('/api/nutrition', nutritionRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/billing', billingRoutes);
+app.use('/api/share', shareRoutes);
+app.use('/api/site', siteRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({

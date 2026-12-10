@@ -112,7 +112,7 @@ export default function ProfileForm({ profile, loading, onSaved }: Props) {
   const summaryRows = [
     { label: '性别', value: profile?.gender ? genderLabels[profile.gender] : '—' },
     { label: '年龄', value: profile?.age ? `${profile.age} 岁` : '—' },
-    { label: '身高', value: profile?.heightCm ? `${profile.heightCm} cm` : '—' },
+    { label: '身高', value: profile?.heightCm ? `${profile.heightCm} 厘米` : '—' },
     { label: '目标', value: profile?.goal ? goalLabels[profile.goal] : '—' },
     { label: '水平', value: profile?.level ? levelLabels[profile.level] : '—' },
     { label: '器械', value: profile?.equipment ? equipmentLabels[profile.equipment] : '—' },
@@ -182,7 +182,7 @@ export default function ProfileForm({ profile, loading, onSaved }: Props) {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] text-muted">身高（cm）</span>
+              <span className="text-[11px] text-muted">身高（厘米）</span>
               <input
                 value={form.height}
                 onChange={(event) => patch('height', event.target.value)}

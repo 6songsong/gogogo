@@ -3,6 +3,7 @@ export type PublicUser = {
   nickname: string;
   avatar: string | null;
   role: string;
+  memberLevel: string;
   createdAt: string;
 };
 
@@ -11,6 +12,7 @@ export type PublicUserRow = {
   nickname: string;
   avatar: string | null;
   role: string;
+  member_level: string;
   created_at: string;
 };
 
@@ -47,6 +49,7 @@ export function toPublicUser(row: PublicUserRow): PublicUser {
     nickname: row.nickname,
     avatar: row.avatar,
     role: row.role,
+    memberLevel: row.member_level ?? 'free',
     createdAt: row.created_at,
   };
 }

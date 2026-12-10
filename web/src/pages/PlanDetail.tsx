@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Flame, Loader2, Play, RefreshCw, Trash2 } from 'lucide-react';
-import { deletePlan, fetchPlan, type StoredPlan } from '../api/plans';
+import { ArrowLeft, Copy, Flame, Loader2, Play, RefreshCw, Share2, Trash2 } from 'lucide-react';
+import {
+  deletePlan,
+  fetchPlan,
+  sharePlan,
+  unsharePlan,
+  type StoredPlan,
+} from '../api/plans';
 import PlanWeekPanel from '../components/PlanWeekPanel';
-import { goalLabels, levelLabels, planSourceLabels, planTypeLabels } from '../lib/labels';
+import { goalLabels, levelLabels, muscleGroupLabels, planSourceLabels, planTypeLabels } from '../lib/labels';
 
 export default function PlanDetail() {
   const { id } = useParams();
@@ -16,6 +22,9 @@ export default function PlanDetail() {
   const [weekIndex, setWeekIndex] = useState(1);
   const [deleting, setDeleting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [shareToken, setShareToken] = useState<string | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!Number.isInteger(planId) || planId <= 0) {
@@ -33,6 +42,7 @@ export default function PlanDetail() {
         if (cancelled) return;
         setPlan(detail);
         setWeekIndex(1);
+        setShareToken(detail.shareToken);
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : '计划加载失败');
@@ -61,6 +71,54 @@ export default function PlanDetail() {
     } catch (err) {
       setError(err instanceof Error ? err.message : '删除失败，请重试');
       setDeleting(false);
+    }
+  }
+
+  async function handleShare() {
+    if (!plan) return;
+
+    setShareBusy(true);
+    setError('');
+
+    try {
+      const { shareToken: token } = await sharePlan(plan.id);
+      setShareToken(token);
+      await copyShareLink(token);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '生成分享链接失败，请重试');
+    } finally {
+      setShareBusy(false);
+    }
+  }
+
+  async function copyShareLink(token: string) {
+    const url = `${window.location.origin}/s/${token}`;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('复制分享链接', url);
+    }
+  }
+
+  async function handleUnshare() {
+    if (!plan) return;
+
+    if (!window.confirm('取消分享后，之前的链接将立即失效。确定取消吗？')) return;
+
+    setShareBusy(true);
+    setError('');
+
+    try {
+      await unsharePlan(plan.id);
+      setShareToken(null);
+      setCopied(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '取消分享失败，请重试');
+    } finally {
+      setShareBusy(false);
     }
   }
 
@@ -162,6 +220,12 @@ export default function PlanDetail() {
 
         <p className="mt-4 text-xs leading-6 text-muted">{plan.content.summary}</p>
 
+        {plan.content.focusMuscles && plan.content.focusMuscles.length > 0 ? (
+          <p className="mt-3 text-[11px] text-primary">
+            重点肌群：{plan.content.focusMuscles.map((item) => muscleGroupLabels[item] ?? item).join('、')}
+          </p>
+        ) : null}
+
         <div className="mt-3 flex flex-wrap gap-1.5">
           {plan.content.goals.map((item) => (
             <span key={item} className="rounded-full bg-surface2 px-2.5 py-1 text-[10px] text-muted">
@@ -179,6 +243,58 @@ export default function PlanDetail() {
             开始第 1 周训练
           </Link>
         ) : null}
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
+        <div className="flex items-center gap-1.5">
+          <Share2 className="h-4 w-4 text-primary" strokeWidth={1.8} />
+          <h2 className="text-sm font-semibold">分享计划</h2>
+        </div>
+        <p className="mt-1 text-[11px] leading-5 text-dim">
+          生成只读链接，朋友可以直接查看这套计划，但不能编辑或打卡。
+        </p>
+
+        {shareToken ? (
+          <div className="mt-3 space-y-2">
+            <div className="flex gap-2">
+              <input
+                readOnly
+                value={`${window.location.origin}/s/${shareToken}`}
+                onFocus={(event) => event.currentTarget.select()}
+                className="min-w-0 flex-1 rounded-xl border border-line bg-surface2 px-3 py-2 text-[11px] text-muted outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => void copyShareLink(shareToken)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-[11px] font-semibold text-primary"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                {copied ? '已复制' : '复制'}
+              </button>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-dim">任何拿到链接的人都可以查看</span>
+              <button
+                type="button"
+                onClick={() => void handleUnshare()}
+                disabled={shareBusy}
+                className="text-[11px] text-danger disabled:opacity-60"
+              >
+                取消分享
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void handleShare()}
+            disabled={shareBusy}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line py-2.5 text-xs font-semibold text-muted active:bg-surface2 disabled:opacity-60"
+          >
+            {shareBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+            生成分享链接
+          </button>
+        )}
       </section>
 
       <section className="mt-5 rounded-2xl border border-line bg-surface p-4">
@@ -210,7 +326,7 @@ export default function PlanDetail() {
         <h2 className="text-sm font-semibold text-accent">安全提示</h2>
         <ul className="mt-2.5 space-y-1.5">
           {plan.content.cautions.map((item) => (
-            <li key={item} className="flex gap-2 text-[11px] leading-5 text-[#d9a184]">
+            <li key={item} className="flex gap-2 text-[11px] leading-5 text-accent">
               <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
               {item}
             </li>

@@ -10,8 +10,8 @@ const router = Router();
 const createSchema = z.object({
   weightKg: z
     .number()
-    .min(30, '体重需在 30-300kg 之间')
-    .max(300, '体重需在 30-300kg 之间')
+    .min(30, '体重需在 30-300 千克之间')
+    .max(300, '体重需在 30-300 千克之间')
     .nullish(),
   bodyFat: z
     .number()
@@ -20,8 +20,8 @@ const createSchema = z.object({
     .nullish(),
   waistCm: z
     .number()
-    .min(40, '腰围需在 40-200cm 之间')
-    .max(200, '腰围需在 40-200cm 之间')
+    .min(40, '腰围需在 40-200 厘米之间')
+    .max(200, '腰围需在 40-200 厘米之间')
     .nullish(),
   recordedAt: z.string().trim().max(40).optional(),
 });

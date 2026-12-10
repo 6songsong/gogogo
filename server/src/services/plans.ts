@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { db } from '../db/index.js';
 import type { BuiltPlan, PlanContent, PlanType } from './planSchema.js';
 
@@ -10,6 +11,7 @@ export type PlanRow = {
   level: string;
   source: string;
   content_json: string;
+  share_token: string | null;
   created_at: string;
 };
 
@@ -23,6 +25,7 @@ export type PlanSummary = {
   summary: string;
   cycleWeeks: number;
   frequencyPerWeek: number;
+  shareToken: string | null;
   createdAt: string;
 };
 
@@ -45,6 +48,7 @@ function toSummary(row: PlanRow): PlanSummary {
     summary: content.summary,
     cycleWeeks: content.cycleWeeks,
     frequencyPerWeek: content.frequencyPerWeek,
+    shareToken: row.share_token ?? null,
     createdAt: row.created_at,
   };
 }
@@ -118,4 +122,60 @@ export function deletePlan(userId: number, planId: number): boolean {
   const info = db.prepare('DELETE FROM plans WHERE id = ? AND user_id = ?').run(planId, userId);
 
   return info.changes > 0;
+}
+
+function newShareToken(): string {
+  return randomBytes(9).toString('base64url');
+}
+
+export function ensureShareToken(userId: number, planId: number): string | null {
+  const row = db
+    .prepare('SELECT share_token FROM plans WHERE id = ? AND user_id = ?')
+    .get(planId, userId) as { share_token: string | null } | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  if (row.share_token) {
+    return row.share_token;
+  }
+
+  const token = newShareToken();
+  db.prepare('UPDATE plans SET share_token = ? WHERE id = ? AND user_id = ?').run(
+    token,
+    planId,
+    userId,
+  );
+
+  return token;
+}
+
+export function revokeShareToken(userId: number, planId: number): boolean {
+  const info = db
+    .prepare('UPDATE plans SET share_token = NULL WHERE id = ? AND user_id = ?')
+    .run(planId, userId);
+
+  return info.changes > 0;
+}
+
+export type SharedPlan = { plan: StoredPlan; authorNickname: string };
+
+export function getPlanByShareToken(token: string): SharedPlan | null {
+  const row = db
+    .prepare(
+      `SELECT p.*, u.nickname AS author_nickname
+       FROM plans p JOIN users u ON u.id = p.user_id
+       WHERE p.share_token = ?`,
+    )
+    .get(token) as (PlanRow & { author_nickname: string }) | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    plan: { ...toSummary(row), content: parseContent(row.content_json) },
+    authorNickname: row.author_nickname,
+  };
 }

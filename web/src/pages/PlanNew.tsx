@@ -23,7 +23,15 @@ import {
 } from '../api/plans';
 import PlanWeekPanel from '../components/PlanWeekPanel';
 import { useAuthStore } from '../store/auth';
-import { equipmentLabels, goalLabels, levelLabels, planSourceLabels, planTypeLabels } from '../lib/labels';
+import {
+  equipmentLabels,
+  goalLabels,
+  levelLabels,
+  muscleGroupLabels,
+  muscleGroupOptions,
+  planSourceLabels,
+  planTypeLabels,
+} from '../lib/labels';
 
 const planTypes: PlanType[] = ['3month', '1month', '1week', '5day', '3day'];
 const goals: PlanGoal[] = ['fat_loss', 'muscle_gain', 'shaping', 'strength', 'endurance'];
@@ -82,12 +90,14 @@ export default function PlanNew() {
   const [minutes, setMinutes] = useState(45);
   const [equipment, setEquipment] = useState<EquipmentAccess>('dumbbell');
   const [injuries, setInjuries] = useState('');
+  const [focusMuscles, setFocusMuscles] = useState<string[]>([]);
 
   const [plan, setPlan] = useState<BuiltPlan | null>(null);
   const [weekIndex, setWeekIndex] = useState(1);
   const [busy, setBusy] = useState<'match' | 'ai' | 'save' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [aiGate, setAiGate] = useState<{ code: string; message: string } | null>(null);
   const previewRef = useRef<HTMLElement>(null);
 
   const fixedDays = type === '3day' ? 3 : type === '5day' ? 5 : null;
@@ -101,7 +111,17 @@ export default function PlanNew() {
       sessionMinutes: minutes,
       equipment,
       injuries: injuries.trim() || undefined,
+      focusMuscles: focusMuscles.length > 0 ? focusMuscles : undefined,
     };
+  }
+
+  function toggleMuscle(muscle: string) {
+    setFocusMuscles((prev) => {
+      if (prev.includes(muscle)) {
+        return prev.filter((item) => item !== muscle);
+      }
+      return prev.length >= 6 ? prev : [...prev, muscle];
+    });
   }
 
   function ensureLoggedIn(): boolean {
@@ -122,6 +142,7 @@ export default function PlanNew() {
 
     setBusy('match');
     setError('');
+    setAiGate(null);
     setNotice(reason ?? '');
 
     try {
@@ -140,17 +161,33 @@ export default function PlanNew() {
     setBusy('ai');
     setError('');
     setNotice('');
+    setAiGate(null);
 
     try {
-      const { plan: generated } = await generatePlan(buildInput());
+      const { plan: generated, billing } = await generatePlan(buildInput());
       showPlan(generated);
-      setNotice('AI 已按你的条件生成计划，确认后保存即可开始训练');
+      setNotice(
+        billing?.usedPlatform
+          ? `智能生成已完成，本次消耗平台额度 ${billing.cost}，确认后保存即可开始训练`
+          : '智能生成已按你的条件完成，确认后保存即可开始训练',
+      );
     } catch (err) {
+      if (
+        err instanceof ApiRequestError &&
+        (err.code === 'AI_KEY_REQUIRED' ||
+          err.code === 'AI_QUOTA_EXCEEDED' ||
+          err.code === 'AI_KEY_INVALID')
+      ) {
+        setAiGate({ code: err.code, message: err.message });
+        setBusy(null);
+        return;
+      }
+
       const isFallback =
         err instanceof ApiRequestError && (err.code === 'AI_UNAVAILABLE' || err.code === 'RATE_LIMITED');
 
       if (!isFallback) {
-        setError(err instanceof Error ? err.message : 'AI 生成失败，请重试');
+        setError(err instanceof Error ? err.message : '智能生成失败，请重试');
         setBusy(null);
         return;
       }
@@ -160,8 +197,8 @@ export default function PlanNew() {
         showPlan(matched);
         setNotice(
           err.code === 'RATE_LIMITED'
-            ? '今日 AI 生成次数已用完，已为你匹配标准计划'
-            : 'AI 暂时不可用，已为你匹配标准计划',
+            ? '今日智能生成次数已用完，已为你匹配标准计划'
+            : '智能生成暂时不可用，已为你匹配标准计划',
         );
       } catch (fallbackError) {
         setError(fallbackError instanceof Error ? fallbackError.message : '生成失败，请重试');
@@ -204,7 +241,7 @@ export default function PlanNew() {
 
       <h1 className="mt-5 text-2xl font-black">告诉我你的条件</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        内置匹配会立刻给出标准计划；AI 生成会结合你的身体数据做个性化调整。
+        内置匹配会立刻给出标准计划；智能生成会结合你的身体数据做个性化调整。
       </p>
 
       {status === 'anonymous' ? (
@@ -286,6 +323,33 @@ export default function PlanNew() {
       </section>
 
       <section className="mt-5">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold text-muted">重点肌群（可选）</p>
+          {focusMuscles.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setFocusMuscles([])}
+              className="text-[11px] text-dim"
+            >
+              清空
+            </button>
+          ) : null}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {muscleGroupOptions.map((item) => (
+            <Chip key={item} active={focusMuscles.includes(item)} onClick={() => toggleMuscle(item)}>
+              {muscleGroupLabels[item]}
+            </Chip>
+          ))}
+        </div>
+        <p className="mt-2 text-[10px] leading-4 text-dim">
+          {focusMuscles.length > 0
+            ? `已选：${focusMuscles.map((item) => muscleGroupLabels[item]).join('、')}，计划会围绕这些肌群安排训练日`
+            : '不选则按每周训练天数自动做胸 / 背 / 肩 / 手臂 / 腿分化'}
+        </p>
+      </section>
+
+      <section className="mt-5">
         <label className="block">
           <span className="text-xs font-semibold text-muted">伤病 / 限制（可选）</span>
           <input
@@ -323,11 +387,11 @@ export default function PlanNew() {
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
-          {busy === 'ai' ? '生成中…' : 'AI 生成'}
+          {busy === 'ai' ? '生成中…' : '智能生成'}
         </button>
       </div>
       <p className="mt-2 text-center text-[10px] text-dim">
-        AI 生成通常需要 10-40 秒，失败会自动回退为标准计划
+        智能生成通常需要 10-40 秒，失败会自动回退为标准计划
       </p>
 
       {error ? (
@@ -342,6 +406,40 @@ export default function PlanNew() {
           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {notice}
         </p>
+      ) : null}
+
+      {aiGate ? (
+        <section className="mt-4 rounded-2xl border border-accent/30 bg-accent/5 p-4">
+          <p className="flex items-start gap-2 text-xs leading-5 text-accent">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {aiGate.message}
+          </p>
+          <p className="mt-2 text-[11px] leading-5 text-muted">
+            两种方式继续：填写自己的接口密钥（不消耗额度），或充值 / 兑换平台额度。
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link
+              to="/me/ai"
+              className="rounded-xl bg-primary py-2.5 text-center text-xs font-bold text-primaryInk active:opacity-80"
+            >
+              填写接口密钥
+            </Link>
+            <Link
+              to="/me/wallet"
+              className="rounded-xl border border-line bg-surface py-2.5 text-center text-xs font-semibold text-muted active:bg-surface2"
+            >
+              充值 / 兑换额度
+            </Link>
+          </div>
+          <button
+            type="button"
+            onClick={() => void runMatch('已为你匹配标准计划，可先开练')}
+            disabled={busy !== null}
+            className="mt-2 w-full rounded-xl border border-line py-2.5 text-xs text-muted active:bg-surface2 disabled:opacity-60"
+          >
+            先用内置匹配
+          </button>
+        </section>
       ) : null}
 
       {plan ? (
@@ -365,6 +463,12 @@ export default function PlanNew() {
             </div>
 
             <p className="mt-3 text-xs leading-6 text-muted">{plan.content.summary}</p>
+
+            {plan.content.focusMuscles && plan.content.focusMuscles.length > 0 ? (
+              <p className="mt-2 text-[11px] text-primary">
+                重点肌群：{plan.content.focusMuscles.map((item) => muscleGroupLabels[item] ?? item).join('、')}
+              </p>
+            ) : null}
 
             <div className="mt-3 flex flex-wrap gap-1.5">
               {plan.content.goals.map((item) => (
@@ -399,7 +503,7 @@ export default function PlanNew() {
             <p className="text-xs font-semibold text-accent">安全提示</p>
             <ul className="mt-2 space-y-1.5">
               {plan.content.cautions.map((item) => (
-                <li key={item} className="flex gap-2 text-[11px] leading-5 text-[#d9a184]">
+                <li key={item} className="flex gap-2 text-[11px] leading-5 text-accent">
                   <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
                   {item}
                 </li>

@@ -4,6 +4,7 @@ export const planTypes = ['3month', '1month', '1week', '5day', '3day'] as const;
 export const planGoals = ['fat_loss', 'muscle_gain', 'shaping', 'strength', 'endurance'] as const;
 export const planLevels = ['beginner', 'intermediate'] as const;
 export const equipmentAccessLevels = ['none', 'dumbbell', 'gym'] as const;
+export const muscleGroups = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core', 'cardio'] as const;
 
 export const planExerciseSchema = z.object({
   name: z.string().min(1),
@@ -35,6 +36,7 @@ export const planContentSchema = z.object({
   frequencyPerWeek: z.number().int().min(1).max(7),
   sessionMinutes: z.number().int().min(10),
   goals: z.array(z.string()).min(1),
+  focusMuscles: z.array(z.string()).optional(),
   weeks: z.array(planWeekSchema).min(1),
   progression: z.array(z.string()),
   cautions: z.array(z.string()),
@@ -49,6 +51,7 @@ export type PlanType = (typeof planTypes)[number];
 export type PlanGoal = (typeof planGoals)[number];
 export type PlanLevel = (typeof planLevels)[number];
 export type EquipmentAccess = (typeof equipmentAccessLevels)[number];
+export type MuscleGroup = (typeof muscleGroups)[number];
 
 export type PlanInput = {
   type: PlanType;
@@ -58,6 +61,7 @@ export type PlanInput = {
   sessionMinutes: number;
   equipment: EquipmentAccess;
   injuries?: string;
+  focusMuscles?: MuscleGroup[];
 };
 
 export type BuiltPlan = {

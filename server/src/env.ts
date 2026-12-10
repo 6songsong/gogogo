@@ -12,6 +12,7 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET 至少需要 16 个字符'),
+  SECRET_KEY: z.string().min(16).optional(),
   COOKIE_SECURE: z
     .string()
     .optional()
@@ -22,6 +23,8 @@ const schema = z.object({
   AI_MODEL: z.string().default('deepseek-chat'),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(45000),
   RUGBY_INVITE_CODE: z.string().default('RUGBY2026'),
+  ADMIN_NICKNAME: z.string().default('admin'),
+  ADMIN_PASSWORD: z.string().min(6).default('admin123456'),
 });
 
 const parsed = schema.safeParse(process.env);

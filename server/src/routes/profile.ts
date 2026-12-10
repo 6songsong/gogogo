@@ -12,8 +12,8 @@ const profileSchema = z.object({
   age: z.number().int().min(10, '年龄需在 10-100 之间').max(100, '年龄需在 10-100 之间').nullish(),
   heightCm: z
     .number()
-    .min(100, '身高需在 100-250cm 之间')
-    .max(250, '身高需在 100-250cm 之间')
+    .min(100, '身高需在 100-250 厘米之间')
+    .max(250, '身高需在 100-250 厘米之间')
     .nullish(),
   goal: z
     .enum(['fat_loss', 'muscle_gain', 'shaping', 'strength', 'endurance'], {

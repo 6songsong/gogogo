@@ -8,12 +8,12 @@ export const rugbySections: RugbySection[] = [
     summary: '英式橄榄球和美式橄榄球不是一回事，看之前先分清。',
     blocks: [
       {
-        heading: '英式橄榄球（Rugby Union）',
+        heading: '英式橄榄球',
         text: '15 人制，球员不穿厚重护具，只能向后传球，靠持续进攻和对抗推进。比赛 80 分钟，分上下半场。',
         bullets: ['不戴头盔和肩甲也能打', '传球只能向后或平行', '节奏连续，很少完全停下来'],
       },
       {
-        heading: '美式橄榄球（American Football）',
+        heading: '美式橄榄球',
         text: '11 人制，全身护具，允许向前传球，每个回合结束后重新列阵。比赛 60 分钟，分四节。',
         bullets: ['头盔、肩甲、护腿全套装备', '每档进攻有明确起止', '更强调战术板与专门分工'],
       },
@@ -27,11 +27,11 @@ export const rugbySections: RugbySection[] = [
     id: 'pitch-and-ball',
     title: '场地、用球与比赛时长',
     category: 'intro',
-    summary: '100 米长的场地、椭圆球和 H 型球门，是橄榄球最直观的三个符号。',
+    summary: '100 米长的场地、椭圆球和门字形球门，是橄榄球最直观的三个符号。',
     blocks: [
       {
         heading: '场地',
-        text: '标准场地长约 100 米、宽约 70 米，两端各有一个达阵区。达阵区深处立着 H 型球门。',
+        text: '标准场地长约 100 米、宽约 70 米，两端各有一个达阵区。达阵区深处立着门字形球门。',
         bullets: ['中线开球', '两端达阵区各 10-22 米深', '边线外还有边线区'],
       },
       {
@@ -51,20 +51,20 @@ export const rugbySections: RugbySection[] = [
     summary: '达阵 5 分、附加分 2 分、罚踢 3 分、落踢 3 分。',
     blocks: [
       {
-        heading: '达阵（Try）· 5 分',
+        heading: '达阵 · 5 分',
         text: '把球压到对方达阵区内地面即可得分，这是橄榄球最重要的得分方式。',
         bullets: ['持球进入达阵区并触地', '空中接球后落地达阵也算', '达阵位置影响附加分难度'],
       },
       {
-        heading: '附加分（Conversion）· 2 分',
-        text: '达阵后获得一次定点射门机会，球必须从 H 型球门横梁上方两柱之间穿过。',
+        heading: '附加分 · 2 分',
+        text: '达阵后获得一次定点射门机会，球必须从门字形球门横梁上方两柱之间穿过。',
       },
       {
-        heading: '罚踢（Penalty Kick）· 3 分',
+        heading: '罚踢 · 3 分',
         text: '对方犯规后，可选择定点射门，也可以选择继续进攻或踢出边线。',
       },
       {
-        heading: '落踢（Drop Goal）· 3 分',
+        heading: '落踢 · 3 分',
         text: '比赛中把球先落地再踢向球门，常用于僵持阶段抢分。',
       },
     ],
@@ -81,13 +81,13 @@ export const rugbySections: RugbySection[] = [
         bullets: ['向前传会被判犯规', '球落地后可以继续争抢', '踢球是推进的重要手段'],
       },
       {
-        heading: '擒抱（Tackle）',
+        heading: '擒抱',
         text: '防守方可以抱住持球者将其放倒，但必须低于肩部，不能抱颈、不能抬摔。',
         bullets: ['高位擒抱会被判罚', '擒抱后必须立即释放', '无球队员不能被冲撞'],
       },
       {
         heading: '争球与对抗',
-        text: '比赛暂停后常见 Scrum（并列争球）、Ruck（拉克）和 Maul（冒尔），是橄榄球最独特的对抗形式。',
+        text: '比赛暂停后常见并列争球、拉克和冒尔，是橄榄球最独特的对抗形式。',
       },
       {
         heading: '常见犯规',
@@ -102,14 +102,14 @@ export const rugbySections: RugbySection[] = [
     summary: '8 名前锋负责对抗和争球，7 名后卫负责组织和得分。',
     blocks: [
       {
-        heading: '前锋（Forwards）· 8 人',
+        heading: '前锋 · 8 人',
         text: '身材更大、力量更强，负责争球、拉克、冒尔和推进。',
-        bullets: ['支柱（Prop）：顶住并列争球', '钩球手（Hooker）：争球中钩球', '锁锋（Lock）：争边球与二次推进', '侧翼与八号位：跑动与抢断'],
+        bullets: ['支柱：顶住并列争球', '钩球手：争球中钩球', '锁锋：争边球与二次推进', '侧翼与八号位：跑动与抢断'],
       },
       {
-        heading: '后卫（Backs）· 7 人',
+        heading: '后卫 · 7 人',
         text: '速度更快、传球更细腻，负责把球送到边路并完成达阵。',
-        bullets: ['传球手（Scrum-half）：串联攻防', '飞卫（Fly-half）：组织与踢球', '中锋（Centre）：突破与分球', '边锋（Wing）：速度与终结', '全卫（Full-back）：最后一道防线'],
+        bullets: ['传球手：串联攻防', '飞卫：组织与踢球', '中锋：突破与分球', '边锋：速度与终结', '全卫：最后一道防线'],
       },
       {
         heading: '新手记住三个角色',
@@ -125,22 +125,22 @@ export const rugbySections: RugbySection[] = [
     blocks: [
       {
         heading: '比赛结构',
-        text: 'Scrum、Lineout、Ruck、Maul 是比赛重新开始和对抗的四种主要形式。',
+        text: '并列争球、争边球、拉克、冒尔是比赛重新开始和对抗的四种主要形式。',
         bullets: [
-          'Scrum 并列争球：8 对 8 顶推',
-          'Lineout 争边球：球从边线抛入',
-          'Ruck 拉克：倒地后争抢球权',
-          'Maul 冒尔：站立状态下集体推挤',
+          '并列争球：8 对 8 顶推',
+          '争边球：球从边线抛入',
+          '拉克：倒地后争抢球权',
+          '冒尔：站立状态下集体推挤',
         ],
       },
       {
         heading: '动作与判罚',
-        text: 'Tackle 是擒抱，Offload 是倒地前传球，Knock-on 是球向前脱手，Penalty 是罚踢。',
+        text: '擒抱是把对手抱住放倒，倒地前传球是在被扑倒前把球传出，向前脱手是球向前掉落，罚踢是犯规后的定点射门。',
         bullets: [
-          'Try 达阵：5 分',
-          'Conversion 附加分：2 分',
-          'Yellow Card 黄牌：离场 10 分钟',
-          'Red Card 红牌：直接罚下',
+          '达阵：5 分',
+          '附加分：2 分',
+          '黄牌：离场 10 分钟',
+          '红牌：直接罚下',
         ],
       },
     ],

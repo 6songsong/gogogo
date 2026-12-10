@@ -176,7 +176,7 @@ export default function BodyPanel({ heightCm }: Props) {
             <p className="text-[9px] text-dim">体重</p>
             <p className="mt-1 text-sm font-bold tabular-nums">
               {latest?.weightKg ?? '—'}
-              <span className="ml-0.5 text-[9px] font-normal text-muted">kg</span>
+              <span className="ml-0.5 text-[9px] font-normal text-muted">千克</span>
             </p>
           </div>
           <div className="rounded-xl bg-surface2 px-2.5 py-2.5">
@@ -190,11 +190,11 @@ export default function BodyPanel({ heightCm }: Props) {
             <p className="text-[9px] text-dim">腰围</p>
             <p className="mt-1 text-sm font-bold tabular-nums">
               {latest?.waistCm ?? '—'}
-              <span className="ml-0.5 text-[9px] font-normal text-muted">cm</span>
+              <span className="ml-0.5 text-[9px] font-normal text-muted">厘米</span>
             </p>
           </div>
           <div className="rounded-xl bg-surface2 px-2.5 py-2.5">
-            <p className="text-[9px] text-dim">BMI</p>
+            <p className="text-[9px] text-dim">体质指数</p>
             <p className="mt-1 text-sm font-bold tabular-nums">{bmi ?? '—'}</p>
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function BodyPanel({ heightCm }: Props) {
       {weightDelta !== null ? (
         <p className="mt-2 text-[10px] text-dim">
           较首条记录 {weightDelta > 0 ? '+' : ''}
-          {weightDelta} kg
+          {weightDelta} 千克
         </p>
       ) : null}
 
@@ -220,7 +220,7 @@ export default function BodyPanel({ heightCm }: Props) {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-dim">体重（kg）</span>
+            <span className="text-[10px] text-dim">体重（千克）</span>
             <input
               value={weight}
               onChange={(event) => setWeight(event.target.value)}
@@ -240,7 +240,7 @@ export default function BodyPanel({ heightCm }: Props) {
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-dim">腰围（cm）</span>
+            <span className="text-[10px] text-dim">腰围（厘米）</span>
             <input
               value={waist}
               onChange={(event) => setWaist(event.target.value)}
@@ -328,7 +328,7 @@ export default function BodyPanel({ heightCm }: Props) {
                     yAxisId="weight"
                     type="monotone"
                     dataKey="weight"
-                    name="体重(kg)"
+                    name="体重（千克）"
                     stroke="var(--primary)"
                     strokeWidth={2}
                     dot={{ r: 2 }}
@@ -387,9 +387,9 @@ export default function BodyPanel({ heightCm }: Props) {
                     {fullDate(record.recordedAt)}
                   </div>
                   <div className="flex items-center gap-3 text-[10px] text-dim">
-                    <span>{record.weightKg ?? '—'}kg</span>
+                    <span>{record.weightKg ?? '—'} 千克</span>
                     <span>{record.bodyFat ?? '—'}%</span>
-                    <span>{record.waistCm ?? '—'}cm</span>
+                    <span>{record.waistCm ?? '—'} 厘米</span>
                   </div>
                   <button
                     type="button"

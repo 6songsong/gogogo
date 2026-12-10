@@ -20,7 +20,7 @@ export default function GearDetail() {
       </Link>
 
       <header className="mt-5">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-muted">
+        <p className="text-[11px] font-medium text-muted">
           {gearCategoryLabels[item.category]}
         </p>
         <h1 className="mt-2 text-3xl font-black">{item.name}</h1>

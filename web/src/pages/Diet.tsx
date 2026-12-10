@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, RefreshCw, Utensils } from 'lucide-react';
 import { fetchNutritionPlan, type DietGoal, type NutritionPlan } from '../api/nutrition';
+import FoodDiary from '../components/FoodDiary';
 import { dietGoalLabels, dietGoalMeta, dietTemplates } from '../content/diet';
 import { useAuthStore } from '../store/auth';
 
@@ -9,7 +10,7 @@ const goals: DietGoal[] = ['fat_loss', 'muscle_gain', 'maintain'];
 
 const macroMeta: Array<{ key: 'protein' | 'carbs' | 'fat'; label: string; color: string; kcalPerGram: number }> = [
   { key: 'protein', label: '蛋白质', color: 'var(--primary)', kcalPerGram: 4 },
-  { key: 'carbs', label: '碳水', color: '#4DA3FF', kcalPerGram: 4 },
+  { key: 'carbs', label: '碳水', color: '#0d9488', kcalPerGram: 4 },
   { key: 'fat', label: '脂肪', color: 'var(--accent)', kcalPerGram: 9 },
 ];
 
@@ -60,9 +61,9 @@ export default function Diet() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-black">健身饮食</h1>
-        <span className="rounded-full border border-line px-3 py-1 text-[11px] text-muted">
-          M6 · 验收版
+        <h1 className="text-2xl font-black tracking-tight">健身饮食</h1>
+        <span className="rounded-full border border-line/80 bg-surface/60 px-3 py-1 text-[10px] text-muted">
+          饮食方案
         </span>
       </header>
 
@@ -135,15 +136,19 @@ export default function Diet() {
       ) : null}
 
       {plan ? (
-        <section className="mt-4 rounded-2xl border border-line bg-surface p-5">
-          <div className="flex items-end justify-between">
+        <section className="relative mt-4 overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/[0.09] via-surface to-surface p-5 shadow-soft anim-rise">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-primary/10 blur-3xl"
+          />
+          <div className="relative flex items-end justify-between">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-dim">每日目标热量</p>
+              <p className="text-[11px] font-medium text-muted">每日目标热量</p>
               <p className="mt-1 flex items-baseline gap-1">
                 <span className="text-4xl font-black tabular-nums text-primary">
                   {plan.targetCalories}
                 </span>
-                <span className="text-xs text-muted">kcal</span>
+                <span className="text-xs text-muted">千卡</span>
               </p>
             </div>
             <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[10px] text-primary">
@@ -151,24 +156,24 @@ export default function Diet() {
             </span>
           </div>
 
-          <p className="mt-2 text-[11px] leading-5 text-muted">{plan.note}</p>
+          <p className="relative mt-2 text-[11px] leading-5 text-muted">{plan.note}</p>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-surface2 px-3 py-2.5">
+          <div className="relative mt-4 grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-surface2/80 px-3 py-2.5">
               <p className="text-[10px] text-dim">基础代谢</p>
               <p className="mt-1 text-base font-bold tabular-nums">{plan.bmr}</p>
             </div>
-            <div className="rounded-xl bg-surface2 px-3 py-2.5">
-              <p className="text-[10px] text-dim">总消耗 TDEE</p>
+            <div className="rounded-xl bg-surface2/80 px-3 py-2.5">
+              <p className="text-[10px] text-dim">每日总消耗</p>
               <p className="mt-1 text-base font-bold tabular-nums">{plan.tdee}</p>
             </div>
-            <div className="rounded-xl bg-surface2 px-3 py-2.5">
-              <p className="text-[10px] text-dim">BMI</p>
+            <div className="rounded-xl bg-surface2/80 px-3 py-2.5">
+              <p className="text-[10px] text-dim">体质指数</p>
               <p className="mt-1 text-base font-bold tabular-nums">{plan.body.bmi}</p>
             </div>
           </div>
 
-          <div className="mt-4 space-y-2.5">
+          <div className="relative mt-4 space-y-2.5">
             {macroMeta.map((macro) => {
               const grams = plan.macros[macro.key];
               const kcal = grams * macro.kcalPerGram;
@@ -179,12 +184,12 @@ export default function Diet() {
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-muted">{macro.label}</span>
                     <span className="tabular-nums text-muted">
-                      {grams}g · {percent}%
+                      {grams} 克 · {percent}%
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface2">
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface2">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-[width] duration-700 ease-out"
                       style={{ width: `${percent}%`, background: macro.color }}
                     />
                   </div>
@@ -193,11 +198,15 @@ export default function Diet() {
             })}
           </div>
 
-          <p className="mt-4 text-[10px] text-dim">
-            依据：{plan.body.weightKg}kg · {plan.body.heightCm}cm · {plan.body.age} 岁 · 活动系数{' '}
+          <p className="relative mt-4 text-[10px] text-dim">
+            依据：{plan.body.weightKg} 千克 · {plan.body.heightCm} 厘米 · {plan.body.age} 岁 · 活动系数{' '}
             {plan.activityFactor}
           </p>
         </section>
+      ) : null}
+
+      {status === 'authenticated' ? (
+        <FoodDiary goal={goal} target={plan?.targetCalories ?? null} />
       ) : null}
 
       <section className="mt-5">
@@ -220,7 +229,7 @@ export default function Diet() {
                     <p className="text-sm font-semibold">{meal.label}</p>
                   </div>
                   <span className="text-[11px] tabular-nums text-muted">
-                    {calories ? `${calories} kcal` : `约 ${Math.round(meal.ratio * 100)}%`}
+                    {calories ? `${calories} 千卡` : `约 ${Math.round(meal.ratio * 100)}%`}
                   </span>
                 </div>
 
@@ -266,7 +275,7 @@ export default function Diet() {
         <h2 className="text-sm font-semibold text-accent">外食 / 外卖怎么选</h2>
         <ul className="mt-2.5 space-y-1.5">
           {template.eatingOut.map((item) => (
-            <li key={item} className="flex gap-2 text-[11px] leading-5 text-[#d9a184]">
+            <li key={item} className="flex gap-2 text-[11px] leading-5 text-accent">
               <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
               {item}
             </li>

@@ -36,6 +36,7 @@ export type PlanContent = {
   frequencyPerWeek: number;
   sessionMinutes: number;
   goals: string[];
+  focusMuscles?: string[];
   weeks: PlanWeek[];
   progression: string[];
   cautions: string[];
@@ -60,6 +61,7 @@ export type PlanSummary = {
   summary: string;
   cycleWeeks: number;
   frequencyPerWeek: number;
+  shareToken: string | null;
   createdAt: string;
 };
 
@@ -80,6 +82,7 @@ export type PlanInput = {
   sessionMinutes: number;
   equipment: EquipmentAccess;
   injuries?: string;
+  focusMuscles?: string[];
 };
 
 export function fetchPlans(): Promise<{ plans: PlanSummary[] }> {
@@ -101,8 +104,13 @@ export function matchPlan(input: PlanInput): Promise<{ plan: BuiltPlan }> {
   });
 }
 
-export function generatePlan(input: PlanInput): Promise<{ plan: BuiltPlan }> {
-  return request<{ plan: BuiltPlan }>('/plans/generate', {
+export type GeneratedPlan = {
+  plan: BuiltPlan;
+  billing?: { usedPlatform: boolean; cost: number };
+};
+
+export function generatePlan(input: PlanInput): Promise<GeneratedPlan> {
+  return request<GeneratedPlan>('/plans/generate', {
     method: 'POST',
     body: JSON.stringify(input),
   });
@@ -117,4 +125,16 @@ export function savePlan(plan: BuiltPlan): Promise<{ plan: StoredPlan }> {
 
 export function deletePlan(id: number): Promise<{ success: boolean }> {
   return request<{ success: boolean }>(`/plans/${id}`, { method: 'DELETE' });
+}
+
+export function sharePlan(id: number): Promise<{ shareToken: string }> {
+  return request<{ shareToken: string }>(`/plans/${id}/share`, { method: 'POST' });
+}
+
+export function unsharePlan(id: number): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>(`/plans/${id}/share`, { method: 'DELETE' });
+}
+
+export function fetchSharedPlan(token: string): Promise<{ plan: StoredPlan; authorNickname: string }> {
+  return request<{ plan: StoredPlan; authorNickname: string }>(`/share/plans/${encodeURIComponent(token)}`);
 }

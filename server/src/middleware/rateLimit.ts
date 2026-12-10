@@ -24,12 +24,12 @@ export function aiRateLimit(req: Request, res: Response, next: NextFunction): vo
     throw new AppError(
       429,
       'RATE_LIMITED',
-      'AI 生成次数已用完（24 小时内 10 次），可先用内置匹配生成计划',
+      '智能生成次数已用完（24 小时内 10 次），可先用内置匹配生成计划',
     );
   }
 
   if (activeRequests >= MAX_CONCURRENT) {
-    throw new AppError(429, 'RATE_LIMITED', 'AI 正在忙，请稍后再试，或改用内置匹配');
+    throw new AppError(429, 'RATE_LIMITED', '智能生成正在忙，请稍后再试，或改用内置匹配');
   }
 
   hits.push(now);
