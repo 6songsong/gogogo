@@ -77,4 +77,12 @@ export function seed(db: Database.Database): void {
       console.warn(`[db] 管理员昵称 ${env.ADMIN_NICKNAME} 已被占用，未自动创建管理员`);
     }
   }
+
+  if (env.ADMIN_PASSWORD_RESET) {
+    const passwordHash = bcrypt.hashSync(env.ADMIN_PASSWORD, 10);
+    const result = db
+      .prepare("UPDATE users SET password_hash = ? WHERE role = 'admin'")
+      .run(passwordHash);
+    console.log(`[db] 已按重置开关更新管理员密码，影响 ${result.changes} 个账号`);
+  }
 }

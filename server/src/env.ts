@@ -25,6 +25,10 @@ const schema = z.object({
   RUGBY_INVITE_CODE: z.string().default('RUGBY2026'),
   ADMIN_NICKNAME: z.string().default('admin'),
   ADMIN_PASSWORD: z.string().min(6).default('admin123456'),
+  ADMIN_PASSWORD_RESET: z
+    .string()
+    .optional()
+    .transform((value) => value === 'true'),
 });
 
 const parsed = schema.safeParse(process.env);
